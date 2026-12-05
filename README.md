@@ -1,42 +1,16 @@
-# LabMSMS 0.5.0rc3
+# IonChoir
 
-LabMSMS predicts high-resolution tandem mass spectra from molecular structures.
-The predictor supports protonated and deprotonated ions at nominal laboratory
-collision-energy levels 10, 20 and 40. It supplies a command-line interface and
-a desktop interface.
+IonChoir predicts tandem mass spectra from molecular structures. It enumerates candidate fragment masses using chemical rules, selects peaks in the context of the candidate set, and estimates their relative intensities. The manuscript model, **0.5.0rc3**, supports protonated and deprotonated molecules at nominal laboratory levels 10, 20 and 40.
 
-## Download and contents
+## Software
 
-[`LabMSMS_0.5.0rc3_software.zip`](LabMSMS_0.5.0rc3_software.zip) contains browsable Python source after extraction,
-an environment specification, example molecular inputs, the three frozen
-model checkpoints, normalization statistics, the model lock and SO-loss
-calibration parameters. `PUBLIC_SHA256.json` inside the archive records the
-checksums for the included files.
+[Download IonChoir 0.5.0rc3](IonChoir_0.5.0rc3_software.zip). The archive includes the three frozen model checkpoints, SO-loss calibration, source, configuration, a desktop interface and a command-line interface. After extraction, run `python ionchoir_release.py verify` from the IonChoir directory to check the public files.
 
-The frozen 0.5.0rc3 pipeline also requires two files retained by the laboratory:
-its measured-spectrum inference reference library (`reference_library.json`)
-and the associated structure-group index (`training_groups.json`). The public
-archive is therefore suitable for software inspection and is not a standalone
-package for running the exact predictor. The distribution contains no measured
-spectrum records, raw acquisition files, or paper analysis archives.
+Exact prediction with the manuscript model requires its original inference reference library and structure-group index. Those two laboratory assets are separate from this download. The package README gives the runtime layout and prediction commands.
 
-## Running with the complete laboratory assets
+## External validation data
 
-If you already have both original files, extract the archive and place them in
-`runs/labmsms_chemical_candidate_20261114` within the extracted `LabMSMS_source` directory. Then run:
+[Download the external validation data and antibiotic extractor](IonChoir_external_validation.zip).
 
-```sh
-conda env create -f environment.yml
-conda activate labmsms
-python labmsms_release.py verify
-python labmsms_release.py predict "CC(=O)Oc1ccccc1C(=O)O" --adduct "[M-H]-" --ce 20 -o aspirin.msp
-python labmsms_release.py gui
-```
-
-The original runtime manifest records the digests of all required assets.
-The verification command requires the two laboratory files in addition to the
-files distributed here. The predictor returns version 0.5.0rc3, which wraps
-the frozen 0.5.0rc2 core with conditional SO-loss calibration.
-
-No reuse licence has been assigned to the LabMSMS software. Dependency licences
-remain those of their respective projects.
+- **Luxembourg surface water.** The package contains processed peak tables for all 49 positive-ion MS/MS queries from one unfortified sample and identifies the 23-query primary comparison. Each file can be imported into the desktop workbench. The index links each peak table to its original scan. The source is credited to Singh et al. and Emma Schymanski's MassIVE deposit. The peak files carry the deposited CC BY 4.0 license. [Study](https://doi.org/10.1021/acsenvironau.1c00008) · [Original mzML and data deposit](https://doi.org/10.25345/C5D81C) · [License](https://creativecommons.org/licenses/by/4.0/)
+- **Antibiotic standards.** A record index and extractor reconstruct the 40 spectral-agreement standards, 41 coverage queries and 13 competitive queries from the authors' versioned MSP. Run `python extract_standards.py` in the antibiotics folder. The script checks the upstream file digest before extraction. [Huang et al.](https://doi.org/10.1021/acs.est.6c15357) · [Original spectral library, v1.0](https://github.com/littleyellow-ai/ABC-TPs-MS-MS/blob/ccb7b3af14c1ca77583e377d286fb047b69a86a7/Library-standard.msp)
