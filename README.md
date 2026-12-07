@@ -1,12 +1,27 @@
 # IonChoir
 
-IonChoir predicts tandem mass spectra from molecular structures. It enumerates candidate fragment masses using chemical rules, selects peaks in the context of the candidate set, and estimates their relative intensities. The manuscript model, **0.5.0rc3**, supports protonated and deprotonated molecules at nominal laboratory levels 10, 20 and 40.
+**[Download IonChoir-B 1.0.0](IonChoir-B-1.0.0.zip)** · [SHA-256](IonChoir-B-1.0.0.sha256)
 
-## Software
+IonChoir-B predicts an MS/MS spectrum offline from a neutral, connected molecular SMILES, ion mode ([M+H]+ or [M-H]-), and nominal collision-energy level (10, 20 or 40). It uses three frozen neural networks, structural features and 21 additional chemical descriptors. The training spectra are private. Every model resource required to predict a new structure comes with the download.
 
-[Download IonChoir 0.5.0rc3](IonChoir_0.5.0rc3_software.zip). The archive includes the three frozen model checkpoints, SO-loss calibration, source, configuration, a desktop interface and a command-line interface. After extraction, run `python ionchoir_release.py verify` from the IonChoir directory to check the public files.
+## Installation and prediction
 
-Exact prediction with the manuscript model requires its original inference reference library and structure-group index. Those two laboratory assets are separate from this download. The package README gives the runtime layout and prediction commands.
+Extract the ZIP. On Windows x64 with 64-bit Python 3.10 and Tcl/Tk, double-click **install_windows.cmd** once, then **launch_gui.cmd**. Installation downloads dependencies. Prediction runs offline on a CPU. In the desktop workbench select **English**, **Use example**, then **Predict spectrum**. Select a condition to inspect the spectrum and peak table. Exports support CSV, JSON, MSP and MGF.
+
+In an activated Python 3.10 environment, run `python -m pip install .` in the extracted directory. The package README also describes how to choose a CPU wheel.
+
+```shell
+ionchoir-b predict "CC(=O)Oc1ccccc1C(=O)O" --id aspirin --adduct "[M+H]+" --ce 20 -o aspirin.msp
+ionchoir-b batch examples/inputs.csv -o predictions.csv
+```
+
+The first command predicts 13 peaks. The included example MSP gives the expected masses and intensities. IonChoir-B accepts a single neutral molecule per SMILES. Salts, disconnected structures and net-charged inputs are unsupported. A valid request can produce an empty spectrum.
+
+## Manuscript model and public offline model
+
+**IonChoir-B 1.0.0** is configuration B in Supplementary Note 9 and Supplementary Fig. 12. It was trained on laboratory spectra with seven reference-derived features and their missingness indicators disabled. Its pre-SO core uses no internal reference asset at inference. The identity-weighted mean spectral cosine was 0.3911 for 300 501RT spectra (155 identities) and 0.3493 for 40 antibiotic standards (120 energy-specific requests).
+
+**IonChoir 0.5.0rc3** is the full research model. It includes reference-derived features and conditional SO-loss calibration. [Frozen research checkpoints, normalization, SO coefficients and selected implementation definitions](IonChoir-0.5.0rc3-research.zip) are available for inspection. Inference with those weights depends on the internal laboratory reference library and structure-group map. Neither is distributed. The manuscript's results for the full model, including its retrieval results, apply to 0.5.0rc3. For the matched comparison with both feature groups enabled *before* SO calibration (configuration D), mean cosines were 0.4009 and 0.3644 on the respective panels above.
 
 ## External validation data
 
